@@ -117,6 +117,7 @@
     <div class="meta-row"><strong>License:</strong> Creative Commons Attribution 4.0 International (CC-BY-4.0)</div>
     <div class="meta-row"><strong>Code / Benchmark:</strong> <a href="https://github.com/AnandSuchak/mcp-inventory-bench" target="_blank" rel="noopener">github.com/AnandSuchak/mcp-inventory-bench</a></div>
     <div style="margin-top: 1rem;">
+      <a class="btn" href="lasr-mcp-collab/">2-Page Collaboration Note</a>
       <a class="btn" href="papers/LASR_MCP_v2.0.3_Manuscript.pdf" target="_blank">Download Manuscript (PDF)</a>
       <a class="btn btn-secondary" href="https://zenodo.org/records/23910266" target="_blank" rel="noopener">View on Zenodo</a>
     </div>
@@ -131,12 +132,12 @@
       In this paper, we present a rigorous empirical and theoretical evaluation of LASR-MCP (<code>mcp-inventory-bench</code> v2.0.3) across N=3,840 completed trials across 32 tasks, six experimental arms, and 20 fixed-seed executions per task-arm pair (7,860 response-bearing API invocations on <code>gemini-3.5-flash-lite</code> at temperature 0.2, alongside 154 client transport retries). Using provider-reported prompt-plus-candidate (P+C) token usage from <code>usageMetadata</code> and a paired task-cluster percentile bootstrap (10,000 resamples, seed 42), we characterize the <em>Retry-Amortization Boundary</em> in agentic tool-calling.
     </p>
 
-    <h2>Key Contributions & Findings</h2>
+    <h2>Key Contributions &amp; Findings</h2>
     <ul>
-      <li><strong>Token Efficiency:</strong> LASR-MCP achieves a 31.7% reduction in recorded token consumption compared with the zero-constraint lean-schema baseline.</li>
-      <li><strong>Reliability:</strong> Achieves 96.9% final structural reliability and 93.8% semantic task correctness.</li>
-      <li><strong>Intent Prediction:</strong> Multi-label lexical classifier achieves an F1 score of 0.863 on constraint prediction versus 0.250 for frequency prior.</li>
-      <li><strong>Theoretical Recovery Bound:</strong> Formalizes monotonic schema expansion and proves recovery bound \(K \le M - |A_0|\) under explicit admissibility conditions.</li>
+      <li><strong>Token Efficiency &amp; Retry-Amortization Boundary:</strong> Proposed LASR (<code>ci_k2_reactive</code>) achieves a 31.65% reduction in recorded P+C token consumption compared with the zero-constraint floor (<code>ci_k0</code>: 900,140 vs. 1,316,900 tokens). Across all 4 clusters combined, it incurs +25.94% higher token workload than Full Schema Control (714,740 tokens; 95% CI: [+3.16%, +52.55%]) due to multi-turn history replay, while achieving a 13.49% net token reduction (847.6 vs. 979.8 tokens/trial) at 100.0% structural reliability in Routine Cluster C1.</li>
+      <li><strong>Reliability:</strong> Achieves 96.9% final structural reliability (620/640) and 93.8% semantic task correctness (600/640), vs. 87.5% / 84.4% for <code>ci_k0</code>.</li>
+      <li><strong>Intent Prediction:</strong> Multi-label lexical classifier achieves an F1 score of 0.863 (exact 0.8625) on constraint prediction versus 0.250 for frequency prior.</li>
+      <li><strong>Local AST Overhead &amp; Recovery Bound:</strong> Formalizes monotonic schema expansion with recovery bound <em>K</em> &le; <em>M</em> &minus; |<em>A</em><sub>0</sub>|; deterministic local AST slicing and in-tree recomposition add 20.1 &mu;s p50 (46.1 &mu;s p99) per round, or 0.00059% of request-level model turnaround p50 (3,407.11 ms).</li>
     </ul>
 
     <h2>BibTeX Citation</h2>

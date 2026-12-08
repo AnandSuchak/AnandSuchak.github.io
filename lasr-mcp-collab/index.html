@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="2-page technical collaboration note on LASR-MCP (v2.0.3) and mcp-inventory-bench for a Jan–May 2027 remote European CS research sprint.">
+  <title>LASR-MCP Technical Collaboration Note (Jan–May 2027) | Anand S. Suchak</title>
+  <link rel="canonical" href="https://anandsuchak.github.io/lasr-mcp-collab/">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a1a;
+      --muted: #525860;
+      --link: #0969da;
+      --border: #d0d7de;
+      --card-bg: #f6f8fa;
+      --accent-bg: #f0f6fc;
+      --mono-bg: #eef2f6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --link: #4493f8;
+        --border: #30363d;
+        --card-bg: #161b22;
+        --accent-bg: #13233a;
+        --mono-bg: #21262d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 2.5rem;
+      overflow-wrap: break-word;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--mono-bg);
+      padding: 0.1em 0.32em;
+      border-radius: 3px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.38rem 0.8rem;
+      border-radius: 6px;
+      background: var(--link);
+      color: #ffffff !important;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: 0;
+      cursor: pointer;
+      text-decoration: none !important;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text) !important;
+    }
+    header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+      margin: 0 0 0.25rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      line-height: 1.25;
+      margin: 0 0 0.45rem;
+    }
+    .author-meta {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 0.4rem;
+    }
+    .artifact-links {
+      font-size: 0.88rem;
+      margin: 0;
+      line-height: 1.55;
+    }
+    h2 {
+      font-size: 1.12rem;
+      margin: 1.25rem 0 0.45rem;
+      padding-bottom: 0.22rem;
+      border-bottom: 1px solid var(--border);
+      break-after: avoid;
+    }
+    p { margin: 0.45rem 0; }
+    ul, ol { margin: 0.4rem 0 0.6rem; padding-left: 1.2rem; }
+    li { margin-bottom: 0.28rem; }
+    .callout {
+      background: var(--accent-bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--link);
+      border-radius: 5px;
+      padding: 0.65rem 0.9rem;
+      margin: 0.65rem 0;
+      font-size: 0.9rem;
+      break-inside: avoid;
+    }
+    .formula-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.5rem 0.85rem;
+      margin: 0.5rem 0;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.84rem;
+      overflow-x: auto;
+      break-inside: avoid;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.55rem 0 0.7rem;
+      break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.36rem 0.5rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--card-bg);
+      font-weight: 600;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+    .scope-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin: 0.55rem 0;
+      break-inside: avoid;
+    }
+    .scope-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.86rem;
+    }
+    .scope-card strong { display: block; margin-bottom: 0.2rem; }
+    footer {
+      margin-top: 1.1rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 680px) {
+      body { padding: 1.1rem 0.9rem 2rem; font-size: 14.5px; }
+      h1 { font-size: 1.3rem; }
+      .scope-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      @page { size: A4; margin: 11mm 13mm; }
+      :root {
+        --bg: #ffffff;
+        --text: #111111;
+        --muted: #444444;
+        --link: #0b57d0;
+        --border: #c4cbd2;
+        --card-bg: #f6f8fa;
+        --accent-bg: #f3f7fc;
+        --mono-bg: #f0f2f5;
+      }
+      body {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+        font-size: 9.2pt;
+        line-height: 1.34;
+        background: #ffffff !important;
+        color: #111111 !important;
+      }
+      .no-print { display: none !important; }
+      header { padding-bottom: 0.45rem; margin-bottom: 0.55rem; }
+      .kicker { font-size: 7.5pt; margin-bottom: 0.15rem; }
+      h1 { font-size: 13pt; margin-bottom: 0.25rem; }
+      .author-meta, .artifact-links { font-size: 8.3pt; line-height: 1.35; }
+      h2 { font-size: 10.2pt; margin: 0.65rem 0 0.28rem; padding-bottom: 0.12rem; }
+      p { margin: 0.28rem 0; }
+      ul, ol { margin: 0.22rem 0 0.35rem; padding-left: 1.1rem; }
+      li { margin-bottom: 0.16rem; }
+      .callout { padding: 0.4rem 0.65rem; margin: 0.35rem 0; font-size: 8.4pt; }
+      .formula-box { padding: 0.32rem 0.6rem; margin: 0.3rem 0; font-size: 8pt; }
+      .table-wrap { margin: 0.32rem 0 0.4rem; overflow: visible; }
+      table { font-size: 7.9pt; }
+      th, td { padding: 0.22rem 0.38rem; }
+      .caption { font-size: 7.5pt; margin-top: 0.15rem; }
+      .scope-grid { gap: 0.45rem; margin: 0.35rem 0; }
+      .scope-card { padding: 0.38rem 0.5rem; font-size: 8pt; }
+      footer { margin-top: 0.5rem; padding-top: 0.35rem; font-size: 7.6pt; }
+      a { color: #0b57d0 !important; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <div>
+      <a href="../index.html">&larr; Back to Anand Suchak Profile</a> &bull;
+      <a href="../lasr-mcp.html">Full Paper Abstract</a>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+      <button type="button" class="btn" onclick="window.print()">Print / Save as 2-Page A4 PDF</button>
+      <a class="btn btn-secondary" href="../papers/LASR_MCP_v2.0.3_Manuscript.pdf" target="_blank">15-Page Manuscript PDF</a>
+    </div>
+  </div>
+
+  <header>
+    <p class="kicker">Technical Collaboration Note &bull; Remote Research Sprint (Jan&ndash;May 2027)</p>
+    <h1>LASR-MCP: Learned Adaptive Schema Resolution with Dynamic In-Tree Recovery for Enterprise Tool-Calling Agents</h1>
+    <p class="author-meta">
+      <strong>Anand S. Suchak</strong> &bull; Independent Researcher &bull;
+      <a href="mailto:anand02suchak@gmail.com">anand02suchak@gmail.com</a> &bull;
+      ORCID: <a href="https://orcid.org/0009-0004-9069-9392" target="_blank" rel="noopener">0009-0004-9069-9392</a>
+    </p>
+    <p class="artifact-links">
+      <strong>Artifacts:</strong>
+      <a href="https://github.com/AnandSuchak/mcp-inventory-bench" target="_blank" rel="noopener">github.com/AnandSuchak/mcp-inventory-bench</a> &bull;
+      Concept DOI: <a href="https://doi.org/10.5281/zenodo.22705220" target="_blank" rel="noopener">10.5281/zenodo.22705220</a> &bull;
+      v2.0.3 DOI: <a href="https://doi.org/10.5281/zenodo.23910266" target="_blank" rel="noopener">10.5281/zenodo.23910266</a> &bull;
+      <a href="https://anandsuchak.github.io/papers/LASR_MCP_v2.0.3_Manuscript.pdf" target="_blank" rel="noopener">15-Page Manuscript (PDF)</a>
+    </p>
+  </header>
+
+  <main>
+    <h2>1. The Core Systems Bottleneck</h2>
+    <p>
+      Enterprise agents built on the <strong>Model Context Protocol (MCP)</strong> expose deeply constrained JSON Schema (Draft 2020-12) specifications containing nested objects, regex patterns, enums, and cardinality bounds. Delivering monolithic schemas upfront inflates per-turn prompt budgets (552.0 tokens for a single evaluated procurement tool, <code>create_purchase_order</code>) and degrades tool-selection and context utilization as multi-server MCP registries scale.
+    </p>
+    <p>
+      Conversely, statically stripping schemas down to structural primitives (our <code>ci_k0</code> baseline, 339.0 tokens) induces unconstrained argument hallucinations, schema-drift failures, and expensive multi-turn retry cascades: structural validity drops to 87.5% (84.4% semantic correctness) while total prompt-plus-candidate (P+C) token consumption balloons by <strong>+84.25%</strong> over monolithic delivery (2,057.7 vs. 1,116.8 tokens/trial). The central systems challenge is resolving when and how runtime schema pruning reduces total multi-turn workload without sacrificing structural reliability.
+    </p>
+
+    <h2>2. What Is Already Built &amp; Reproducible (v2.0.3)</h2>
+    <p>
+      <strong>LASR-MCP</strong> implements a tripartite closed-loop schema controller, paired with the deterministic <code>mcp-inventory-bench</code> evaluation and verification suite:
+    </p>
+    <div class="formula-box">
+      C_active^(t) = C_I* &cup; C&#770;_T(x) &cup; C_R^(t) &nbsp;|&nbsp; Recovery termination bound: K &le; M &minus; |A_0| (monotonic in-tree expansion)
+    </div>
+    <ul>
+      <li><strong>Tier 1 &mdash; Invariant Foundation Floor (<code>C_I*</code>):</strong> Empirically calibrated 339.0-token structural core (object/array hierarchy) preventing early parsing collapse.</li>
+      <li><strong>Tier 2 &mdash; Proactive Intent Predictor (<code>C&#770;_T(x)</code>):</strong> Multi-label log-odds lexical classifier predicting top-<em>k</em> constraints from task text (F1 = <code>0.8625</code> vs. <code>0.250</code> frequency prior on held-out template family; task-level permutation <em>p</em> &lt; 0.001, 4-cluster sensitivity <em>p</em> = 0.125).</li>
+      <li><strong>Tier 3 &mdash; Dynamic In-Tree Recomposition (<code>C_R^(t)</code>):</strong> Deterministic RFC 6901 JSON Pointer validator interception that splices only violated constraints into the active AST across retries, guaranteeing finite monotonic termination within <em>K</em> &le; <em>M</em> &minus; |<em>A</em><sub>0</sub>| steps.</li>
+      <li><strong>Reproducibility &amp; Cryptographic Audit:</strong> <code>N=3,840</code> completed trials (32 tasks &times; 4 clusters &times; 6 arms &times; 20 fixed-seed runs, <code>seed=42</code>, <code>temp=0.2</code>, 7,860 response-bearing <code>gemini-3.5-flash-lite</code> calls + 154 client transport retries), provider-reported <code>usageMetadata</code> P+C accounting, 10,000-resample paired cluster bootstrap, 110 passing <code>pytest</code> tests (74 core + 36 verifier regression), read-only metric reconciliation (<code>reconcile_canonical_metrics.py --check</code>), and SHA-256 verification (<code>release/v2.0.3/MANIFEST.sha256</code>; manuscript SHA-256 <code>73e1b92e...</code>, call ledger <code>a50bd0f8...</code>).</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Experimental Arm (<em>N</em>=640 trials/arm)</th>
+            <th>Reactive?</th>
+            <th class="num">Mean P+C / Trial</th>
+            <th class="num">Total P+C</th>
+            <th class="num">Struct. Rel.</th>
+            <th class="num">Semantic Acc.</th>
+            <th class="num">Delta vs. Full (95% CI)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Full Schema Control</strong> (<code>full</code>, 552.0 tok)</td>
+            <td>No</td>
+            <td class="num">1,116.8</td>
+            <td class="num">714,740</td>
+            <td class="num">100.0%</td>
+            <td class="num">96.9%</td>
+            <td class="num">0.0% (Baseline)</td>
+          </tr>
+          <tr>
+            <td><strong>Invariant Floor</strong> (<code>ci_k0</code>, 339.0 tok)</td>
+            <td>No</td>
+            <td class="num">2,057.7</td>
+            <td class="num">1,316,900</td>
+            <td class="num">87.5%</td>
+            <td class="num">84.4%</td>
+            <td class="num">+84.25% [+49.21%, +125.15%]</td>
+          </tr>
+          <tr>
+            <td><strong>Proactive-Reactive</strong> (<code>ci_k1_reactive</code>)</td>
+            <td>Yes</td>
+            <td class="num">1,601.4</td>
+            <td class="num">1,024,880</td>
+            <td class="num">96.9%</td>
+            <td class="num">93.8%</td>
+            <td class="num">+43.39% [+19.70%, +70.15%]</td>
+          </tr>
+          <tr>
+            <td><strong>Proposed LASR</strong> (<code>ci_k2_reactive</code>)</td>
+            <td>Yes</td>
+            <td class="num"><strong>1,406.5</strong></td>
+            <td class="num"><strong>900,140</strong></td>
+            <td class="num"><strong>96.9%</strong></td>
+            <td class="num"><strong>93.8%</strong></td>
+            <td class="num"><strong>+25.94% [+3.16%, +52.55%]</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Task-Aware Oracle</strong> (<code>oracle_reactive</code>)</td>
+            <td>Yes</td>
+            <td class="num">1,377.8</td>
+            <td class="num">881,820</td>
+            <td class="num">96.9%</td>
+            <td class="num">93.8%</td>
+            <td class="num">+23.38% [+1.17%, +49.56%]</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="caption">
+        Table 1: Canonical v2.0.3 live benchmark (<em>N</em>=3,840 trials). Positive delta vs. Full indicates higher token spend (signed savings are negative).
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>The Retry-Amortization Boundary (Explicit Trade-Off Characterization):</strong>
+      Proposed LASR (<code>ci_k2_reactive</code>) reduces total P+C token workload by <strong>&minus;31.65%</strong> relative to the zero-constraint floor <code>ci_k0</code> (900,140 vs. 1,316,900 tokens; +9.4 pp structural reliability). However, across all 4 clusters combined, it incurs <strong>+25.94% higher token workload</strong> than Full Schema Control (95% CI excludes zero) because multi-turn conversation replay on retries costs more than sending 213 extra schema tokens upfront on Attempt 1. Breaking down by regime: in <strong>Routine Cluster C1</strong>, LASR achieves a <strong>&minus;13.49% net token reduction</strong> vs. Full Control (847.6 vs. 979.8 tokens/trial) at <strong>100.0% structural reliability</strong>; in complex clusters C2&ndash;C4, retry cascades yield +22.23% (C2), +59.79% (C3), and +33.60% (C4).
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Latency Tier (v2.0.3 Microbenchmark &amp; Empirical Traces)</th>
+            <th class="num">Samples</th>
+            <th class="num">p50</th>
+            <th class="num">p95</th>
+            <th class="num">p99</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Local AST Slice + In-Tree Recomposition</strong> (CPU wall-clock)</td>
+            <td class="num">1,000</td>
+            <td class="num">0.0201 ms</td>
+            <td class="num">0.0264 ms</td>
+            <td class="num">0.0461 ms</td>
+          </tr>
+          <tr>
+            <td><strong>Request-Level Model Turnaround</strong> (live API round-trip)</td>
+            <td class="num">556</td>
+            <td class="num">3,407.11 ms</td>
+            <td class="num">28,855.06 ms</td>
+            <td class="num">56,708.45 ms</td>
+          </tr>
+          <tr>
+            <td><strong>Multi-Attempt Task Trajectory</strong> (Monte Carlo convolution)</td>
+            <td class="num">10,000</td>
+            <td class="num">9,594.12 ms</td>
+            <td class="num">43,888.97 ms</td>
+            <td class="num">94,847.83 ms</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="caption">
+        Table 2: Local in-tree AST recomposition adds 20.1 &mu;s p50 per round (~40.2 &mu;s/task), accounting for 0.00059% of request p50 and 0.00042% of task trajectory p50.
+      </div>
+    </div>
+
+    <h2>3. Open Research Questions (Co-Authorship Scope)</h2>
+    <ol>
+      <li><strong>Formal Verification &amp; Safety Bounds for Mutating Enterprise Databases:</strong> Extend monotonic termination (<em>K</em> &le; <em>M</em> &minus; |<em>A</em><sub>0</sub>|) to non-idempotent SQL/API tools via pre-execution invariant guards, transactional dry-run validation, and formal Draft 2020-12 dialect-preservation proofs so partial schemas never commit unsafe intermediate mutations.</li>
+      <li><strong>Cross-Domain Generalization Across 100+ Mutating Multi-Server MCP Topologies:</strong> Move beyond single-tool procurement schemas and 4-domain simulations (22.3% macro simulated savings) to live multi-server MCP catalogs (<code>stdio</code>/<code>SSE</code>) and open-weight/reasoning models, identifying the registry size where monolithic tool definitions exceed context or selection thresholds and shift the Retry-Amortization Boundary.</li>
+      <li><strong>Latency vs. Accuracy Pareto Frontier Under High Concurrency:</strong> Couple adaptive schema resolution with transport/auth tail-latency profiling (extending prior Node.js HTTP/1.1 benchmarking, DOI <a href="https://doi.org/10.5281/zenodo.22726488" target="_blank" rel="noopener">10.5281/zenodo.22726488</a>, which isolated a ~200-connection crossover and 177.3 ms vs. 36.0 ms p99 divergence) to optimize end-to-end p95/p99 agent turnaround under prompt-prefix caching and concurrent server load.</li>
+    </ol>
+
+    <h2>4. Proposed 4&ndash;6 Month Remote Scope (Jan&ndash;May 2027)</h2>
+    <p>
+      <strong>Format &amp; Commitment:</strong> Self-funded remote collaboration at <strong>15&ndash;25 hrs/week</strong> (Jan&ndash;May 2027; zero stipend or visa overhead required during the sprint), structured around a concrete publication deliverable and mutual PhD fit evaluation:
+    </p>
+    <div class="scope-grid">
+      <div class="scope-card">
+        <strong>Months 1&ndash;2 (Jan&ndash;Feb 2027)</strong>
+        Integrate <code>LASR-MCP</code> validators and <code>mcp-inventory-bench</code> with the host lab&rsquo;s target workloads, multi-server MCP testbeds, or formal verification stack.
+      </div>
+      <div class="scope-card">
+        <strong>Months 3&ndash;4 (Mar&ndash;Apr 2027)</strong>
+        Execute reproducible multi-model / multi-server ablations, characterize Pareto latency-accuracy frontiers, and audit telemetry under shared SHA-256 manifests.
+      </div>
+      <div class="scope-card">
+        <strong>Months 5&ndash;6 (May&ndash;Jun 2027)</strong>
+        Co-author a Spring/Summer 2027 workshop or conference paper and evaluate mutual fit for a funded European PhD track (Autumn 2027 / Early 2028).
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Anand S. Suchak &bull; Portfolio: <a href="https://anandsuchak.github.io/">anandsuchak.github.io</a> &bull;
+    Contact: <a href="mailto:anand02suchak@gmail.com">anand02suchak@gmail.com</a> &bull;
+    Last updated: December 2026
+  </footer>
+</body>
+</html>
